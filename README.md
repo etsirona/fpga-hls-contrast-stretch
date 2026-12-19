@@ -33,9 +33,9 @@ read_input → compute_stretch → write_output
 
 **Image size** is parametrized via `#ifndef HEIGHT/WIDTH` (default 512×512), overridable at compile time with `-DHEIGHT=... -DWIDTH=...`, as long as `WIDTH` is a multiple of 16.
 
-### A bug worth documenting
+### Root cause of an II violation
 
-An early version used `ARRAY_PARTITION factor=4` while the unpack/pack loop was unrolled by 16× — the local buffer couldn't serve 16 parallel accesses per cycle with only 4 partitions × 2 ports, forcing HLS to silently raise the loop's II above 1. Matching the partition factor to the unroll factor (both = 16) restored `II=1` across all pipelined loops.
+Initial version used `ARRAY_PARTITION factor=4` with a 16× unrolled loop — insufficient parallel ports forced HLS to silently relax II above 1, with no error raised. Fixing it required matching the partition factor to the unroll factor (both = 16), restoring `II=1` across all pipelined loops.
 
 ## Results
 
